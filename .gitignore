@@ -1,0 +1,7 @@
+.env
+cloudflared/*.json
+cloudflared/config.yml
+files/
+!files/
+files/*
+!files/index.html

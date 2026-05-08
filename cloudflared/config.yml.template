@@ -1,0 +1,8 @@
+tunnel: ${CLOUDFLARE_TUNNEL_ID}
+credentials-file: /cloudflared/${CLOUDFLARE_TUNNEL_ID}.json
+
+ingress:
+  - hostname: "${CLOUDFLARED_URL_00001}"
+    service: http://nginx:80
+
+  - service: http_status:404

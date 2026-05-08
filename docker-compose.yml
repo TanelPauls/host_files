@@ -1,0 +1,31 @@
+services:
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./files:/var/www/files:ro
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    restart: unless-stopped
+    depends_on:
+      cloudflared:
+        condition: service_healthy
+
+  cloudflared:
+    build: ./cloudflared
+    environment:
+      - CLOUDFLARE_TUNNEL_ID=${CLOUDFLARE_TUNNEL_ID}
+      - CLOUDFLARED_URL_00001=${CLOUDFLARED_URL_00001}
+    volumes:
+      - ./cloudflared:/cloudflared
+    command: -c "
+      envsubst < config.yml.template > config.yml &&
+      exec cloudflared --config config.yml tunnel run
+      "
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "cloudflared", "tunnel", "info"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
