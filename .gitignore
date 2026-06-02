@@ -5,3 +5,4 @@ files/
 !files/
 files/*
 !files/index.html
+rsync
